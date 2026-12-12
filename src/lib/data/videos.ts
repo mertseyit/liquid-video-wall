@@ -1,3 +1,7 @@
+import { asset } from '$app/paths';
+
+type StaticFile = Parameters<typeof asset>[0];
+
 export type Category = 'sea' | 'sky' | 'city' | 'mountain' | 'night';
 
 export interface Video {
@@ -32,8 +36,9 @@ export const videos: Video[] = entries.map(([slug, category, title, subtitle], i
 	category,
 	title,
 	subtitle,
-	src: `/videos/${slug}.mp4`,
-	poster: `/videos/${slug}.jpg`,
+	// asset(): GitHub Pages alt klasöründe de doğru yol (/liquid-video-wall/videos/...).
+	src: asset(`videos/${slug}.mp4` as StaticFile),
+	poster: asset(`videos/${slug}.jpg` as StaticFile),
 	year: 2026
 }));
 

@@ -30,15 +30,15 @@ flowchart LR
 
 ## Teknoloji yığını
 
-| Katman        | Seçim                                                              | Neden                                                               |
-| ------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| İstemci       | SvelteKit 3 + Svelte 5 (runes), TypeScript                         | Kullanıcının tercihi; çok sayfalı site için dosya tabanlı routing   |
-| Build         | Vite                                                               | SvelteKit varsayılanı                                               |
-| Cam / kırılma | three.js 0.187 (doğrudan, Threlte yok) — özel GLSL ShaderMaterial  | Kenar kırılması + renk sapması + küre bükmesi tek canvas'ta, 60 fps |
-| Fontlar       | @fontsource-variable/plus-jakarta-sans, @fontsource/jetbrains-mono | Self-host, DESIGN.md fontları                                       |
-| Test          | Vitest (unit)                                                      | sv ile kuruldu                                                      |
-| Kalite        | ESLint + Prettier (prettier-plugin-svelte)                         | sv ile kuruldu; otomatik-bicim hook'u Prettier'ı kullanır           |
-| Barındırma    | **Karar bekliyor** (şimdilik adapter-auto)                         | Hedef platform seçilince adapter değişecek                          |
+| Katman        | Seçim                                                                                         | Neden                                                               |
+| ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| İstemci       | SvelteKit 3 + Svelte 5 (runes), TypeScript                                                    | Kullanıcının tercihi; çok sayfalı site için dosya tabanlı routing   |
+| Build         | Vite                                                                                          | SvelteKit varsayılanı                                               |
+| Cam / kırılma | three.js 0.187 (doğrudan, Threlte yok) — özel GLSL ShaderMaterial                             | Kenar kırılması + renk sapması + küre bükmesi tek canvas'ta, 60 fps |
+| Fontlar       | @fontsource-variable/plus-jakarta-sans, @fontsource/jetbrains-mono                            | Self-host, DESIGN.md fontları                                       |
+| Test          | Vitest (unit)                                                                                 | sv ile kuruldu                                                      |
+| Kalite        | ESLint + Prettier (prettier-plugin-svelte)                                                    | sv ile kuruldu; otomatik-bicim hook'u Prettier'ı kullanır           |
+| Barındırma    | GitHub Pages — `@sveltejs/adapter-static`, tüm sayfalar ön-render, `BASE_PATH` ile alt klasör | Sunucusuz statik site; Actions ile her `main` push'unda yayın       |
 
 ## Klasör yapısı
 
@@ -90,23 +90,24 @@ flowchart LR
 
 - **Geliştirme:** `npm run dev` → http://localhost:5173
 - **Test:** `npm test`, `npm run check`, `npm run lint`
-- **Build / yayın:** `npm run build`, `npm run preview`
+- **Build / yayın:** `npm run build`, `npm run preview` · Pages: `.github/workflows/deploy.yml` (`main`'e push → test + check + build → yayın)
 - **Env değişkenleri:** `.env.example` dosyasında (değerler asla bu dosyaya yazılmaz)
 
 ## Önemli kararlar
 
-| Tarih      | Karar                                     | Neden                                                                               | Değerlendirilen alternatifler        |
-| ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------ |
-| 2026-12-12 | SvelteKit (düz Svelte+Vite değil)         | Çok sayfalı site: routing, SEO, ön-render hazır gelir                               | Svelte + svelte-spa-router           |
-| 2026-12-12 | Tailwind kullanılmadı                     | Tasarım tokenları design-lock ile `tokens.css`'te; cam efekti özel CSS/shader ister | Tailwind v4                          |
-| 2026-12-12 | `package-lock.json` git'e dahil           | Tekrarlanabilir kurulum                                                             | —                                    |
-| 2026-12-12 | Wall: tek three.js canvas, doğrudan three | Küre bükmesi + kırılma DOM/SVG ile 60 fps tutmaz; Threlte ek soyutlama getirir      | SVG feDisplacementMap + CSS, Threlte |
-| 2026-12-12 | 900 px altı desteklenmiyor                | Kullanıcı kararı: telefonda sadece uyarı                                            | Mobil uyarlama                       |
-| 2026-12-12 | `#lib/...ts` importları                   | SvelteKit 3'te `$lib` kaldırıldı; TS uzantısız alt yolu çözemiyor                   | —                                    |
-| 2026-12-12 | Küre yarıçapı = 1.25 × genişlik           | 0.85 top gibi görünüp köşeleri açıkta bırakıyordu                                   | 0.85w                                |
+| Tarih      | Karar                                                | Neden                                                                                                                              | Değerlendirilen alternatifler        |
+| ---------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 2026-12-12 | SvelteKit (düz Svelte+Vite değil)                    | Çok sayfalı site: routing, SEO, ön-render hazır gelir                                                                              | Svelte + svelte-spa-router           |
+| 2026-12-12 | Tailwind kullanılmadı                                | Tasarım tokenları design-lock ile `tokens.css`'te; cam efekti özel CSS/shader ister                                                | Tailwind v4                          |
+| 2026-12-12 | `package-lock.json` git'e dahil                      | Tekrarlanabilir kurulum                                                                                                            | —                                    |
+| 2026-12-12 | Wall: tek three.js canvas, doğrudan three            | Küre bükmesi + kırılma DOM/SVG ile 60 fps tutmaz; Threlte ek soyutlama getirir                                                     | SVG feDisplacementMap + CSS, Threlte |
+| 2026-12-12 | 900 px altı desteklenmiyor                           | Kullanıcı kararı: telefonda sadece uyarı                                                                                           | Mobil uyarlama                       |
+| 2026-12-12 | `#lib/...ts` importları                              | SvelteKit 3'te `$lib` kaldırıldı; TS uzantısız alt yolu çözemiyor                                                                  | —                                    |
+| 2026-12-12 | Küre yarıçapı = 1.25 × genişlik                      | 0.85 top gibi görünüp köşeleri açıkta bırakıyordu                                                                                  | 0.85w                                |
+| 2026-12-12 | GitHub Pages + adapter-static                        | Ücretsiz statik barındırma; site zaten tamamen statik                                                                              | Vercel, Netlify                      |
+| 2026-12-12 | Medya yolları `asset()` ile, `paths.relative: false` | Alt klasörde (`/liquid-video-wall`) doğru yol; ön-render'da modül tek kez değerlendirildiği için göreli yol sayfaya göre bozulurdu | Göreli yollar                        |
 
 ## Bilinen kısıtlar / teknik borç
 
 - Kategori ve hakkında sayfaları yer tutucu; video detay sayfası basit.
 - Reduced motion yalnızca unit testlerle doğrulandı (tarayıcıda emüle edilemedi).
-- Barındırma adapter'ı seçilmedi.

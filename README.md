@@ -2,6 +2,8 @@
 
 ![Küre yüzeyine bükülmüş liquid-glass video duvarı](docs/screenshots/wall.jpg)
 
+**Canlı:** https://mertseyit.github.io/liquid-video-wall/ (masaüstü tarayıcı, en az 900 px genişlik)
+
 Sürüklenerek gezilen, sonsuz bir video arşivi. Her video, küre yüzeyine bükülmüş kalın bir cam karonun
 içinde oynar: kenarlarda gerçek kırılma (Snell yasası), bakış açısına göre değişen ortam yansımaları,
 hafif dispersiyon ve kubbeli cam yüzey. Üstte liquid-glass arka planlı, ortalı bir karşılama bölümü var.
@@ -40,6 +42,17 @@ npm run dev        # http://localhost:5173
 | `npm run lint`    | Prettier + ESLint           |
 | `npm run build`   | Production build            |
 | `npm run preview` | Build'i yerelde önizle      |
+
+## Yayın (GitHub Pages)
+
+`main` dalına her push'ta [.github/workflows/deploy.yml](.github/workflows/deploy.yml) testleri ve tip
+kontrolünü çalıştırır, siteyi `adapter-static` ile build eder ve GitHub Pages'e yükler. Site alt
+klasörde yayınlandığı için build `BASE_PATH=/<repo-adı>` ile alınır. Yerelde aynısını denemek için:
+
+```sh
+BASE_PATH=/liquid-video-wall npm run build
+BASE_PATH=/liquid-video-wall npm run preview   # http://localhost:4173/liquid-video-wall/
+```
 
 ## Proje yapısı
 
