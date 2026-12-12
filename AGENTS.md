@@ -22,7 +22,7 @@ Görsel referans: liquidglassdesign.com → "Liquid Glass Gallery" (Dribbble vid
 | `AGENTS.md`       | Her oturumda (otomatik)                                             | Kullanıcı yeni bir çalışma kuralı koyduğunda                                                            |
 
 Dosyaların tamamını her seferinde okuma; işle ilgili bölümü oku.
-`PRD.md` ve `DESIGN.md` henüz yazılmadı (bkz. `SKILL-YAPILACAKLAR.md`); UI koduna geçmeden önce ikisi de hazır olmalı.
+`PRD.md` ve `DESIGN.md` yazıldı; DESIGN.md kilitli (design-lock). Yerel, git dışı notlar: `SKILL-YAPILACAKLAR.md`, `docs/references/`.
 
 ## Komutlar
 
