@@ -6,63 +6,85 @@
 
 ## Genel bakış
 
-Sunucu tarafı olmayan (veya çok ince) bir SvelteKit sitesi. Video listesi statik bir veri dosyasından
-gelir; sayfalar SvelteKit route'ları ile oluşturulur. Ana sayfadaki video wall, tarayıcıda çalışan bir
-render katmanıdır: sürükleme girdisini alır, sonsuz grid'in görünen karolarını hesaplar, ekrandaki
-videoları oynatır, diğerlerini durdurur. **Şu an sadece SvelteKit iskeleti var; aşağıdakilerin çoğu planlanan.**
+Sunucu tarafı olmayan bir SvelteKit sitesi. Video listesi statik bir veri dosyasından gelir. Ana sayfa:
+liquid-glass hero + küremsi (sphere'e bükülmüş) sonsuz video wall. Wall tek bir three.js canvas'ında
+çizilir: sürükleme girdisi → offset → görünen karolar → küre projeksiyonu → cam shader'ı. Merkeze en
+yakın en fazla 8 video oynar, diğerleri poster gösterir. 900 px altındaki ekranlarda site yerine
+"geniş ekranda açın" uyarısı gösterilir.
 
 ```mermaid
 flowchart LR
-  Kullanici[Kullanıcı] --> Route[SvelteKit route]
-  Route --> Veri[(src/lib/data/videos.ts)]
-  Route --> Wall[VideoWall bileşeni]
-  Wall --> Render[Cam efekti: CSS/SVG veya WebGL]
-  Wall --> Video[(static/videos veya CDN)]
+  Kullanici[Kullanıcı] --> Layout[+layout.svelte · 900px kapısı]
+  Layout --> Home[+page.svelte]
+  Home --> Hero[Hero + LiquidBackground]
+  Home --> Wall[VideoWall.svelte]
+  Wall --> Pan[wall/pan.ts]
+  Wall --> Renderer[wall/WallRenderer.ts · three.js]
+  Renderer --> Grid[wall/grid.ts]
+  Renderer --> Curve[wall/curve.ts]
+  Renderer --> Pool[wall/VideoPool.ts]
+  Pool --> Static[(static/videos)]
+  Wall --> Veri[(data/videos.ts)]
+  Wall -->|tıklama| Detay[video/[slug]]
 ```
 
 ## Teknoloji yığını
 
-| Katman               | Seçim                                                                 | Neden                                                                      |
-| -------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| İstemci              | SvelteKit 3 + Svelte 5 (runes), TypeScript                            | Kullanıcının tercihi; çok sayfalı site için dosya tabanlı routing          |
-| Build                | Vite                                                                  | SvelteKit varsayılanı                                                      |
-| Cam / kırılma efekti | **Karar bekliyor** — SVG `feDisplacementMap` + CSS ya da WebGL shader | Referanstaki kenar kırılması + renk sapması; performans testiyle seçilecek |
-| Test                 | Vitest (unit)                                                         | sv ile kuruldu                                                             |
-| Kalite               | ESLint + Prettier (prettier-plugin-svelte)                            | sv ile kuruldu; otomatik-bicim hook'u Prettier'ı kullanır                  |
-| Barındırma           | **Karar bekliyor** (şimdilik adapter-auto)                            | Hedef platform seçilince adapter değişecek                                 |
+| Katman        | Seçim                                                              | Neden                                                               |
+| ------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| İstemci       | SvelteKit 3 + Svelte 5 (runes), TypeScript                         | Kullanıcının tercihi; çok sayfalı site için dosya tabanlı routing   |
+| Build         | Vite                                                               | SvelteKit varsayılanı                                               |
+| Cam / kırılma | three.js 0.187 (doğrudan, Threlte yok) — özel GLSL ShaderMaterial  | Kenar kırılması + renk sapması + küre bükmesi tek canvas'ta, 60 fps |
+| Fontlar       | @fontsource-variable/plus-jakarta-sans, @fontsource/jetbrains-mono | Self-host, DESIGN.md fontları                                       |
+| Test          | Vitest (unit)                                                      | sv ile kuruldu                                                      |
+| Kalite        | ESLint + Prettier (prettier-plugin-svelte)                         | sv ile kuruldu; otomatik-bicim hook'u Prettier'ı kullanır           |
+| Barındırma    | **Karar bekliyor** (şimdilik adapter-auto)                         | Hedef platform seçilince adapter değişecek                          |
 
 ## Klasör yapısı
 
 ```
 /
 ├── src/
-│   ├── routes/          # sayfalar (+page.svelte, +layout.svelte)
-│   ├── lib/             # paylaşılan kod ($lib)
-│   │   ├── components/  # (planlanan) VideoWall, GlassTile, ...
-│   │   ├── data/        # (planlanan) video listesi
-│   │   └── styles/      # (planlanan) tokens.css — DESIGN.md'den üretilir
+│   ├── routes/
+│   │   ├── +layout.svelte        # fontlar, global.css, 900px kapısı (NarrowScreenNotice)
+│   │   ├── +page.svelte          # SiteNav + Hero + VideoWall
+│   │   ├── categories/, about/   # yer tutucu sayfalar (PlaceholderPage)
+│   │   └── video/[slug]/         # ön-render edilen detay sayfası (+page.ts load, 404)
+│   ├── lib/                      # paylaşılan kod — #lib/<yol>.ts ile içe aktarılır
+│   │   ├── components/           # SiteNav, Hero, LiquidBackground, VideoWall, NarrowScreenNotice, PlaceholderPage
+│   │   ├── data/videos.ts        # Video listesi (12 kayıt) + getVideo
+│   │   ├── liquid/               # hero arka planı shader'ı (domain-warped fbm)
+│   │   ├── wall/                 # grid, curve, pan, keys, playback (saf, test edilir) + shaders, envMap (cam yansıma ortamı), tileTexture, VideoPool, WallRenderer
+│   │   ├── styles/               # tokens.css (DESIGN.md'den), tokens.ts (JS aynası), global.css
+│   │   └── viewport.ts           # MIN_WIDTH=900, isWideScreen
 │   └── app.html
-├── static/              # (planlanan) yerel video/poster dosyaları
-├── docs/                # tasarım ve marka brief'leri
-├── .claude/             # skill'ler, hook'lar, Claude ayarları (elle düzenlenmez)
-└── AGENTS.md, CLAUDE.md, ARCHITECTURE.md, (planlanan) PRD.md, DESIGN.md
+├── static/videos/                # <slug>.mp4 (640px, ≤1 MB) + <slug>.jpg poster, CREDITS.md (Pexels)
+├── docs/                         # spec, plan, referans görseller
+├── .claude/                      # skill'ler, hook'lar, Claude ayarları (elle düzenlenmez)
+└── AGENTS.md, CLAUDE.md, ARCHITECTURE.md, PRD.md, DESIGN.md
 ```
 
 ## Ana akışlar
 
-- (planlanan) Ana sayfa: `routes/+page.svelte` → `VideoWall` → görünür karoları hesapla → `GlassTile` × N
-- (planlanan) Video detay: `routes/video/[slug]/+page.ts` → veri dosyasından kayıt → detay sayfası
-- (planlanan) Kategori: `routes/kategori/[slug]` → filtrelenmiş wall/liste
+- **Ana sayfa:** `VideoWall` WebGL2 yoksa poster grid'e düşer; varsa `WallRenderer`'ı dinamik import eder.
+  Her rAF: `PanController.step(dt)` → `setOffset` → `wrapTiles` (görünen karolar) → `projectToSphere`
+  (vertex shader'da) → `pickPlaying` (merkeze en yakın 8) → `VideoPool.setPlaying`.
+- **Tıklama:** kamera ışını → `raySphereHit` → `unprojectFromSphere` → `tileAt` → `videoIndexFor` →
+  `goto(resolve('/video/[slug]'))`. 5 px'ten fazla hareket sürükleme sayılır, tıklama değil.
+- **Durdurma:** wall görünmüyorsa (IntersectionObserver, `isInView`) veya sekme gizliyse render ve
+  videolar durur. Hero arka planı da aynı kurala uyar.
+- **Performans düşürme:** 2 sn'lik ortalama kare >20 ms ise 8→4 video, sonra DPR 1.5 (ilk pencere ısınma).
+- **Reduced motion:** atalet 0, videolar `preload=none` ve oynatılmaz (poster), hero tek kare çizer.
 
 ## Veri modeli
 
-- (planlanan) `Video { slug, code (ILG-01), category, title, subtitle, src, poster, year }`
+- `Video { slug, code (RF-01), category, title, subtitle, src, poster, year }` — `src/lib/data/videos.ts`
 
 ## Dış servisler
 
-| Servis | Ne için   | Yapılandırma (env değişkeni ADI) |
-| ------ | --------- | -------------------------------- |
-| —      | Henüz yok | —                                |
+| Servis | Ne için                                             | Yapılandırma (env değişkeni ADI) |
+| ------ | --------------------------------------------------- | -------------------------------- |
+| —      | Yok (videolar Pexels'ten indirilip static/ altında) | —                                |
 
 ## Ortamlar ve komutlar
 
@@ -73,13 +95,18 @@ flowchart LR
 
 ## Önemli kararlar
 
-| Tarih      | Karar                             | Neden                                                                               | Değerlendirilen alternatifler |
-| ---------- | --------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------- |
-| 2026-12-12 | SvelteKit (düz Svelte+Vite değil) | Çok sayfalı site: routing, SEO, ön-render hazır gelir                               | Svelte + svelte-spa-router    |
-| 2026-12-12 | Tailwind kullanılmadı             | Tasarım tokenları design-lock ile `tokens.css`'te; cam efekti özel CSS/shader ister | Tailwind v4                   |
-| 2026-12-12 | `package-lock.json` git'e dahil   | Tekrarlanabilir kurulum (sv şablonu varsayılan olarak hariç tutuyordu)              | —                             |
+| Tarih      | Karar                                     | Neden                                                                               | Değerlendirilen alternatifler        |
+| ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------ |
+| 2026-12-12 | SvelteKit (düz Svelte+Vite değil)         | Çok sayfalı site: routing, SEO, ön-render hazır gelir                               | Svelte + svelte-spa-router           |
+| 2026-12-12 | Tailwind kullanılmadı                     | Tasarım tokenları design-lock ile `tokens.css`'te; cam efekti özel CSS/shader ister | Tailwind v4                          |
+| 2026-12-12 | `package-lock.json` git'e dahil           | Tekrarlanabilir kurulum                                                             | —                                    |
+| 2026-12-12 | Wall: tek three.js canvas, doğrudan three | Küre bükmesi + kırılma DOM/SVG ile 60 fps tutmaz; Threlte ek soyutlama getirir      | SVG feDisplacementMap + CSS, Threlte |
+| 2026-12-12 | 900 px altı desteklenmiyor                | Kullanıcı kararı: telefonda sadece uyarı                                            | Mobil uyarlama                       |
+| 2026-12-12 | `#lib/...ts` importları                   | SvelteKit 3'te `$lib` kaldırıldı; TS uzantısız alt yolu çözemiyor                   | —                                    |
+| 2026-12-12 | Küre yarıçapı = 1.25 × genişlik           | 0.85 top gibi görünüp köşeleri açıkta bırakıyordu                                   | 0.85w                                |
 
 ## Bilinen kısıtlar / teknik borç
 
-- Çok sayıda eşzamanlı `<video>` tarayıcıyı zorlar; ekran dışı videolar durdurulmalı, düşük çözünürlüklü kaynaklar kullanılmalı.
-- Video kaynakları (lisans, barındırma) henüz belirlenmedi.
+- Kategori ve hakkında sayfaları yer tutucu; video detay sayfası basit.
+- Reduced motion yalnızca unit testlerle doğrulandı (tarayıcıda emüle edilemedi).
+- Barındırma adapter'ı seçilmedi.

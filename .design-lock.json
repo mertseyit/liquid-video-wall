@@ -26,7 +26,9 @@
 		"vendor",
 		".dart_tool",
 		"Pods",
-		"public"
+		"public",
+		".svelte-kit",
+		".superpowers"
 	],
 	"block_tailwind_default_colors": true,
 	"extra_allowed_colors": [],

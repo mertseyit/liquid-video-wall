@@ -46,7 +46,7 @@ Biçim   : npm run format         (prettier --write .)
 ## Kod kuralları
 
 - Svelte 5 runes (`$state`, `$derived`, `$effect`, `$props`) kullan; eski `export let` / `$:` sözdizimini kullanma.
-- TypeScript zorunlu (`<script lang="ts">`). Paylaşılan kod `src/lib/` altında, `$lib/...` ile içe aktarılır.
+- TypeScript zorunlu (`<script lang="ts">`). Paylaşılan kod `src/lib/` altında, `#lib/...` ile içe aktarılır (SvelteKit 3: `$lib` kaldırıldı). `.ts` modüllerinde uzantıyı yaz: `#lib/viewport.ts`.
 - Biçim Prettier'a ait (sekme girinti, tek tırnak); her Edit/Write sonrası hook otomatik biçimlendirir.
 - Animasyon/render döngüleri `requestAnimationFrame` ile; ekran dışı videolar durdurulur (performans).
 - `prefers-reduced-motion` desteklenir: hareket azaltılınca sürükleme ataleti ve otomatik oynatma kapanır.

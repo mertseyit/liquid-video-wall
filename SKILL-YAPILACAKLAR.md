@@ -1,10 +1,10 @@
 # Skill Yapılacakları
 
 > **ÖNCE BUNLAR (UI kodundan önce):**
+>
 > 1. PRD.md — AI soruları tek tek soracak (project-docs).
 > 2. DESIGN.md — kaynak seçimi + kilitleme (design-lock). Referans: liquidglassdesign.com "Liquid Glass Gallery" videosu.
 > 3. Claude Code'u bu klasörde yeniden başlat; plugin ve hook'lara güvenmeni isterse onayla.
-
 
 Kurulan skill'ler için senin yapman gerekenler. Bitince kutuyu işaretle.
 

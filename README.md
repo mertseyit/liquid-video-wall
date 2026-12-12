@@ -1,56 +1,66 @@
-# sv
+# Refract — Liquid Video Wall
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+![Küre yüzeyine bükülmüş liquid-glass video duvarı](docs/screenshots/wall.jpg)
 
-## Creating a project
+Sürüklenerek gezilen, sonsuz bir video arşivi. Her video, küre yüzeyine bükülmüş kalın bir cam karonun
+içinde oynar: kenarlarda gerçek kırılma (Snell yasası), bakış açısına göre değişen ortam yansımaları,
+hafif dispersiyon ve kubbeli cam yüzey. Üstte liquid-glass arka planlı, ortalı bir karşılama bölümü var.
 
-If you're seeing this, you've probably already done this step. Congrats!
+![Karşılama bölümü](docs/screenshots/hero.jpg)
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Özellikler
 
-To recreate this project with the same configuration:
+- **Sonsuz video wall** — fareyle sürükle (ataletli), yatay tekerlek veya ok tuşlarıyla kaydır;
+  karoya tıkla ya da duvar odaktayken Enter'a bas, video sayfası açılsın.
+- **Cam shader'ı** — superellipse pah profili, `refract()` ile fiziksel kırılma, prosedürel
+  equirectangular ortam haritasından Fresnel ağırlıklı yansıma, kanal başına IOR farkıyla dispersiyon.
+- **Performans** — tek three.js canvas; merkeze en yakın en fazla 8 video oynar, gerisi poster gösterir.
+  Duvar görünmüyorsa veya sekme gizliyse render ve videolar durur; kare süresi yükselirse kalite
+  kendiliğinden düşer.
+- **Erişilebilirlik** — `prefers-reduced-motion` ile atalet ve otomatik oynatma kapanır; ekran okuyucular
+  ve arama motorları için gizli video link listesi sunucu HTML'inde yer alır.
+- **Masaüstü odaklı** — 900 px'ten dar ekranlarda site yerine "geniş ekranda açın" uyarısı gösterilir.
 
-```sh
-# recreate this project
-npx sv@1.9.0 create --template minimal --types ts --add prettier eslint vitest="usages:unit" --install npm .
-```
+## Teknoloji
 
-## Adding features
+SvelteKit 3 · Svelte 5 (runes) · TypeScript · Vite · three.js · Vitest ·
+Plus Jakarta Sans + JetBrains Mono (fontsource)
 
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Başlarken
 
 ```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+npm install
+npm run dev        # http://localhost:5173
 ```
 
-## Building
+| Komut             | Ne yapar                    |
+| ----------------- | --------------------------- |
+| `npm test`        | Unit testler (Vitest)       |
+| `npm run check`   | Tip kontrolü (svelte-check) |
+| `npm run lint`    | Prettier + ESLint           |
+| `npm run build`   | Production build            |
+| `npm run preview` | Build'i yerelde önizle      |
 
-To create a production version of your app:
+## Proje yapısı
 
-```sh
-npm run build
+```
+src/
+├── routes/              # / (hero + wall), /video/[slug], /categories, /about
+└── lib/
+    ├── components/      # SiteNav, Hero, LiquidBackground, VideoWall, NarrowScreenNotice
+    ├── wall/            # grid, küre eğrisi, pan, oynatma kuralları, cam shader'ları, WallRenderer
+    ├── liquid/          # hero arka plan shader'ı
+    ├── data/videos.ts   # video listesi
+    └── styles/          # tasarım tokenları (DESIGN.md'den)
+static/videos/           # klipler (640px mp4) + posterler
 ```
 
-You can preview the production build with `npm run preview`.
+Ayrıntılar: [ARCHITECTURE.md](ARCHITECTURE.md) · tasarım sistemi: [DESIGN.md](DESIGN.md) ·
+ürün kapsamı: [PRD.md](PRD.md)
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Kaynaklar ve teşekkür
+
+- Görsel referans: [Liquid Glass Gallery](https://liquidglassdesign.com/gallery/liquid-glass-gallery)
+- Cam tekniği: [Building an Infinite Liquid Glass Grid (Codrops)](https://tympanus.net/codrops/2026/09/08/building-an-infinite-liquid-glass-grid-with-three-js-webgpu-and-tsl/)
+  ve [Liquid Glass in the Browser (kube.io)](https://kube.io/blog/liquid-glass-css-svg/)
+- Videolar: Pexels — ayrıntılı liste [static/videos/CREDITS.md](static/videos/CREDITS.md)
